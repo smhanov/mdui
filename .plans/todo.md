@@ -7,6 +7,7 @@
 ## In Progress
 | Priority | ID | Description / plan | Notes |
 | --- | --- | --- | --- |
+| P2 | T019 | Active-pane indicator: focus rail, demoted tree cursor, status label — [plan](T019-active-pane-indicator.md) | owner=opencode/glm-5.4; updated=2026-12-29T16:42:37Z |
 
 ## Blocked
 | Priority | ID | Description / plan | Notes |

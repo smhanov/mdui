@@ -14,6 +14,10 @@ import (
 // muted is an ANSI indexed colour understood by every colour-capable terminal.
 const muted = "8"
 
+// FocusRailGlyph is drawn in the focused pane's left inset on every row, so
+// the user can see which pane receives routed keys after tab.
+const FocusRailGlyph = "▌"
+
 var (
 	// Frame is the rounded border around the whole application.
 	Frame = lipgloss.NewStyle().
@@ -33,13 +37,27 @@ var (
 	DividerActive = lipgloss.NewStyle().
 			Bold(true)
 
+	// FocusRail styles the active-pane rail glyph.
+	FocusRail = lipgloss.NewStyle().
+			Bold(true)
+
 	// Pane gives pane content a one-cell inset on each side.
 	Pane = lipgloss.NewStyle().
 		Padding(0, 1)
 
+	// PaneRail is the pane frame while the pane is focused: the rail glyph
+	// takes the left inset and only the right inset remains. Blocks render at
+	// the same width as Pane, so no text column moves.
+	PaneRail = lipgloss.NewStyle().
+			PaddingRight(1)
+
 	// PaneScroll keeps the pane's left inset while reserving its right edge for a scrollbar.
 	PaneScroll = lipgloss.NewStyle().
 			PaddingLeft(1)
+
+	// PaneScrollRail is PaneScroll with the rail in the left inset; the
+	// scrollbar keeps the right edge, so no padding remains.
+	PaneScrollRail = lipgloss.NewStyle()
 
 	// ScrollTrack is the dim background of a visible scrollbar.
 	ScrollTrack = lipgloss.NewStyle().
@@ -82,11 +100,28 @@ var (
 			Reverse(true).
 			Bold(true)
 
+	// TreeSelectedInactive marks the cursor row while another pane has
+	// focus: still findable, but no longer looking like the active selection.
+	// The underline covers the padded row so the cursor keeps its full width.
+	TreeSelectedInactive = lipgloss.NewStyle().
+				Underline(true).
+				UnderlineSpaces(true)
+
 	// TreeEmpty is the muted placeholder shown for a folder with no markdown.
 	TreeEmpty = lipgloss.NewStyle().
 			Italic(true).
 			Foreground(lipgloss.Color(muted))
 )
+
+// WithRail prepends the one-cell focus glyph to every line. Callers render
+// the result through PaneRail or PaneScrollRail so the block keeps its width.
+func WithRail(lines []string) []string {
+	rail := FocusRail.Render(FocusRailGlyph)
+	for i := range lines {
+		lines[i] = rail + lines[i]
+	}
+	return lines
+}
 
 // Truncate shortens s to at most width terminal cells, appending an ellipsis
 // when it had to cut. It is intended for unstyled single-line text.

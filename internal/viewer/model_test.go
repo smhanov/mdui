@@ -62,6 +62,73 @@ type request struct {
 	emoji bool
 }
 
+func TestViewerActiveRailKeepsLayout(t *testing.T) {
+	f := &fakeRenderer{raw: "raw"}
+	f.render = func(req request) string {
+		if req.path == "short.md" {
+			return "short document\n"
+		}
+		var b strings.Builder
+		for i := range 80 {
+			fmt.Fprintf(&b, "line %02d\n", i)
+		}
+		return b.String()
+	}
+	m := newTestViewer(f)
+	m = apply(t, m, m.SetSize(40, 5))
+	m = apply(t, m, m.Open("long.md"))
+
+	// Inactive: today's layout, no rail anywhere.
+	if out := ansi.Strip(m.View(40, 5)); strings.Contains(out, "▌") {
+		t.Fatalf("inactive viewer drew a focus rail:\n%s", out)
+	}
+
+	// Active, long document with a scrollbar: rail first, bar last, same size.
+	m.SetActive(true)
+	out := m.View(40, 5)
+	lines := strings.Split(ansi.Strip(out), "\n")
+	if len(lines) != 5 || lipgloss.Width(out) != 40 {
+		t.Fatalf("render dimensions = %dx%d, want 40x5", lipgloss.Width(out), len(lines))
+	}
+	for i, line := range lines {
+		runes := []rune(line)
+		if runes[0] != '▌' {
+			t.Fatalf("row %d does not start with the focus rail: %q", i, line)
+		}
+		if last := runes[len(runes)-1]; last != '│' && last != '▐' {
+			t.Fatalf("last cell %q is not a scrollbar glyph in %q", last, line)
+		}
+	}
+	if !strings.HasPrefix(lines[0], "▌line 00") {
+		t.Fatalf("first row = %q, want the rail directly before the text", lines[0])
+	}
+
+	// Active, short document without a scrollbar: the rail still spans every
+	// row, and the text starts in the same column as before.
+	m = apply(t, m, m.Open("short.md"))
+	if m.ScrollState().Shown() {
+		t.Fatal("short document unexpectedly shows a scrollbar")
+	}
+	out = m.View(40, 3)
+	lines = strings.Split(ansi.Strip(out), "\n")
+	if len(lines) != 3 || lipgloss.Width(out) != 40 {
+		t.Fatalf("short render dimensions = %dx%d, want 40x3", lipgloss.Width(out), len(lines))
+	}
+	for i, line := range lines {
+		if !strings.HasPrefix(line, "▌") {
+			t.Fatalf("short row %d does not start with the focus rail: %q", i, line)
+		}
+	}
+	if !strings.HasPrefix(lines[0], "▌short document") {
+		t.Fatalf("short first row = %q", lines[0])
+	}
+
+	m.SetActive(false)
+	if strings.Contains(ansi.Strip(m.View(40, 3)), "▌") {
+		t.Fatal("inactive short viewer drew a focus rail")
+	}
+}
+
 type fakeRenderer struct {
 	calls    []request
 	rawCalls []request

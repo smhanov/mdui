@@ -35,6 +35,7 @@ type Model struct {
 	cursor     int
 	offset     int
 	height     int
+	active     bool
 	showHidden bool
 	sortBy     string
 	hideEmpty  bool
@@ -105,6 +106,13 @@ func (m *Model) SetHeight(height int) {
 	}
 	m.height = height
 	m.ensureCursorVisible()
+}
+
+// SetActive marks the pane as receiving routed keys. The root model derives
+// this from its focus at render time; an inactive tree draws no focus rail
+// and keeps its cursor row underlined instead of reverse video.
+func (m *Model) SetActive(active bool) {
+	m.active = active
 }
 
 // Update implements the tree's share of the root model's key routing.

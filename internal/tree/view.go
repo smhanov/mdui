@@ -11,6 +11,8 @@ import (
 )
 
 // View renders the visible window of rows at exactly width by height cells.
+// While the pane is active every row starts with the focus rail in the left
+// inset; the text columns are identical in both states.
 func (m Model) View(width, height int) string {
 	if width <= 0 || height <= 0 {
 		return ""
@@ -32,11 +34,23 @@ func (m Model) View(width, height int) string {
 	}
 
 	lines := m.visibleLines(innerWidth, height)
-	return style.Pane.
+	if !m.active {
+		return style.Pane.
+			Width(width).
+			Height(height).
+			MaxHeight(height).
+			Render(strings.Join(lines, "\n"))
+	}
+	// lipgloss pads a short block to Height with bare rows that carry no
+	// padding, so the tree pads itself to keep the rail unbroken.
+	for len(lines) < height {
+		lines = append(lines, "")
+	}
+	return style.PaneRail.
 		Width(width).
 		Height(height).
 		MaxHeight(height).
-		Render(strings.Join(lines, "\n"))
+		Render(strings.Join(style.WithRail(lines), "\n"))
 }
 
 func (m Model) viewWithScrollbar(width, height int, state scrollbar.State) string {
@@ -57,7 +71,12 @@ func (m Model) viewWithScrollbar(width, height int, state scrollbar.State) strin
 		}
 		lines[i] = line + glyph
 	}
-	return style.PaneScroll.Width(width).Height(height).MaxHeight(height).Render(strings.Join(lines, "\n"))
+	frame := style.PaneScroll
+	if m.active {
+		frame = style.PaneScrollRail
+		lines = style.WithRail(lines)
+	}
+	return frame.Width(width).Height(height).MaxHeight(height).Render(strings.Join(lines, "\n"))
 }
 
 func (m Model) visibleLines(width, height int) []string {
@@ -134,6 +153,9 @@ func (m Model) renderRow(index, width int, selected bool) string {
 	switch {
 	case selected:
 		rowStyle = style.TreeSelected
+		if !m.active {
+			rowStyle = style.TreeSelectedInactive
+		}
 	case row.Warning != "":
 		rowStyle = style.TreeWarning
 	case row.IsDir:

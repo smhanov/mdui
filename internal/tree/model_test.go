@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 type scanCounter struct {
@@ -158,7 +159,8 @@ func TestPageKeysKeepCursorVisible(t *testing.T) {
 	}
 	assertCursorVisible(t, m)
 
-	if out := m.View(40, 5); !strings.Contains(out, "note09.md") {
+	// The cursor row carries per-run SGR sequences, so check the plain text.
+	if out := ansi.Strip(m.View(40, 5)); !strings.Contains(out, "note09.md") {
 		t.Fatalf("view after paging does not include selected note:\n%s", out)
 	}
 
@@ -173,7 +175,7 @@ func TestPageKeysKeepCursorVisible(t *testing.T) {
 		t.Fatalf("G cursor = %d, want %d", m.cursor, len(m.rows)-1)
 	}
 	assertCursorVisible(t, m)
-	if out := m.View(40, 5); !strings.Contains(out, "note19.md") {
+	if out := ansi.Strip(m.View(40, 5)); !strings.Contains(out, "note19.md") {
 		t.Fatalf("view at bottom does not include last note:\n%s", out)
 	}
 

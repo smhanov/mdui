@@ -573,11 +573,17 @@ func (m Model) render() string {
 		return m.renderTooSmall()
 	}
 	treeW, divW, viewerW := SplitWidths(innerW, m.ratio)
+	// Focus is derived here on every render rather than pushed into the
+	// children when tab is pressed, so no focus change can leave a stale rail.
+	treeView := m.tree
+	treeView.SetActive(m.focus == FocusTree)
+	docView := m.viewer
+	docView.SetActive(m.focus == FocusViewer)
 	body := lipgloss.JoinHorizontal(
 		lipgloss.Top,
-		m.tree.View(treeW, panesH),
+		treeView.View(treeW, panesH),
 		renderDivider(divW, panesH, m.dragging),
-		m.viewer.View(viewerW, panesH),
+		docView.View(viewerW, panesH),
 	)
 
 	rows := []string{m.renderTitle(innerW), body}
@@ -1264,11 +1270,19 @@ func (m Model) statusRight() string {
 	if m.degraded() {
 		return "resize to ≥80×24"
 	}
-	hint := "f find · ? help · q quit"
+	hint := m.focusName() + " · f find · ? help · q quit"
 	if m.stats.Path == m.selected && m.stats.Ready && m.selected != "" {
 		hint = fmt.Sprintf("%d%% · %s", m.stats.ScrollPct, hint)
 	}
 	return hint
+}
+
+// focusName labels the pane that receives routed keys in the status bar.
+func (m Model) focusName() string {
+	if m.focus == FocusViewer {
+		return "doc"
+	}
+	return "tree"
 }
 
 func (m Model) selectedLabel() string {

@@ -89,9 +89,12 @@ from `~/.config/mdui/` (or `$XDG_CONFIG_HOME/mdui/`); see
 
 Moving the tree cursor previews files immediately; `Enter` toggles a
 directory or re-opens a file without changing panes. In the viewer, `Enter`
-follows the first table footnote link visible in the viewport. When a table
-row wraps to more than three rendered lines, the status bar offers `T` to
-show that table at full terminal width.
+follows the first table footnote link visible in the viewport. The pane that
+receives your keys is marked by a bright stripe along its left edge and named
+in the status bar (`tree` or `doc`); the tree's cursor row is highlighted in
+reverse only while the tree is active. When a table row wraps to more than
+three rendered lines, the status bar offers `T` to show that table at full
+terminal width.
 
 `/` opens a search prompt on the status bar. Typing updates the match count
 and highlights immediately; `Enter` jumps to the first match at or after the
@@ -279,7 +282,8 @@ style, and emoji setting.
 
 The bottom row shows the selected path (relative to the opened folder), word
 count, estimated reading time at 200 words per minute (minimum one minute),
-the scroll position as a percentage, and short key hints. During a search it
+the scroll position as a percentage, the focused pane (`tree` or `doc`), and
+short key hints. During a search it
 shows the query, the incremental match count, and `current/total` once
 committed. If the open file is deleted during the session, mdui keeps the last
 rendered page and shows a warning in the status bar until you select another

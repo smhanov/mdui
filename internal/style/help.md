@@ -25,3 +25,4 @@ click track / drag thumb. Table footnotes are clickable; remote URLs ask
 `?` or `esc` to close this help.
 
 `:` opens command mode. `cd <folder>` changes the folder; enter runs, esc cancels.
+The active pane has a bright left stripe.

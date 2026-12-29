@@ -52,6 +52,7 @@ type Model struct {
 	docStyle  render.Style
 	emoji     bool
 	wrapWidth int
+	active    bool
 
 	renderWidth int
 
@@ -137,6 +138,13 @@ func (m *Model) SetSize(width, height int) tea.Cmd {
 		return m.requestWelcome()
 	}
 	return m.requestRender()
+}
+
+// SetActive marks the pane as receiving routed keys. The root model derives
+// this from its focus at render time; an active pane draws the focus rail in
+// its left inset without changing the text width.
+func (m *Model) SetActive(active bool) {
+	m.active = active
 }
 
 // Open selects path and starts an asynchronous render. The viewer keeps its
@@ -396,7 +404,8 @@ func (m Model) content() string {
 }
 
 // View renders the viewport at exactly width by height cells, including the
-// pane's one-cell horizontal padding.
+// pane's one-cell horizontal padding. While the pane is active the focus rail
+// occupies the left inset; the text columns are identical in both states.
 func (m Model) View(width, height int) string {
 	if width <= 0 || height <= 0 {
 		return ""
@@ -422,12 +431,23 @@ func (m Model) View(width, height int) string {
 			}
 			lines[i] = line + glyph
 		}
-		return style.PaneScroll.Width(width).Height(height).MaxHeight(height).Render(strings.Join(lines, "\n"))
+		frame := style.PaneScroll
+		if m.active {
+			frame = style.PaneScrollRail
+			lines = style.WithRail(lines)
+		}
+		return frame.Width(width).Height(height).MaxHeight(height).Render(strings.Join(lines, "\n"))
 	}
 
 	m.viewport.SetWidth(max(1, m.innerWidth(width)))
 	m.viewport.SetHeight(max(1, m.innerHeight(height)))
-	return style.Pane.Width(width).Height(height).MaxHeight(height).Render(m.viewport.View())
+	view := m.viewport.View()
+	frame := style.Pane
+	if m.active {
+		frame = style.PaneRail
+		view = strings.Join(style.WithRail(strings.Split(view, "\n")), "\n")
+	}
+	return frame.Width(width).Height(height).MaxHeight(height).Render(view)
 }
 
 // ScrollState reports the wrapped viewport geometry used by the scrollbar.
