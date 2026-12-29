@@ -29,12 +29,12 @@ go install github.com/smhanov/mdui@latest
 `@latest` is the newest tagged release. To pin this release:
 
 ```sh
-go install github.com/smhanov/mdui@v0.1.0
+go install github.com/smhanov/mdui@v0.1.1
 ```
 
 The binary lands in `$GOBIN` (usually `~/go/bin`), which should be on your
 `PATH`. `mdui --version` reports the build you are running. A tagged install
-prints `mdui v0.1.0`.
+prints `mdui v0.1.1`.
 
 To build from a checkout instead:
 
