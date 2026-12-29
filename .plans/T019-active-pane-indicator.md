@@ -339,6 +339,15 @@ From `/Users/smhanov/mdui`:
 - Not run: a human looking at a real terminal to judge the `▌` glyph's
   weight next to the frame rule (geometry and placement are covered by the
   dumped frames and tests).
-- Remaining/blocker: release and issue close per the user's request.
-- Next action: commit the feature, bump the README pin, tag, publish the
-  GitHub release, close issue #7, then move this task to Done.
+- Release (v0.1.1, chosen by the user over v0.2.0; 2026-12-29): feature
+  committed as `728b491`, README pin as `0a9beb5`, annotated tag `v0.1.1`
+  on `0a9beb5`, master and tag pushed. `GONOSUMDB='github.com/smhanov/*'
+  GOPROXY=direct go list -m github.com/smhanov/mdui@v0.1.1` and the default
+  proxy both printed `github.com/smhanov/mdui v0.1.1`; a direct `go install`
+  into a temp `GOBIN` followed by `--version` printed `mdui v0.1.1`.
+  GitHub release: https://github.com/smhanov/mdui/releases/tag/v0.1.1 (not
+  draft, not prerelease). Issue #7 closed with a comment linking the
+  release (`closedAt` 2026-12-29T17:26:08Z).
+- Remaining/blocker: none.
+- Next action: none. Optional follow-up candidates (not captured): mouse
+  click / wheel moving focus; context-aware status hints per pane.

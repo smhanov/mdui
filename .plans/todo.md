@@ -7,7 +7,6 @@
 ## In Progress
 | Priority | ID | Description / plan | Notes |
 | --- | --- | --- | --- |
-| P2 | T019 | Active-pane indicator: focus rail, demoted tree cursor, status label — [plan](T019-active-pane-indicator.md) | owner=opencode/glm-5.4; updated=2026-12-29T16:42:37Z |
 
 ## Blocked
 | Priority | ID | Description / plan | Notes |
@@ -16,6 +15,7 @@
 ## Done
 | Priority | ID | Description / plan | Notes |
 | --- | --- | --- | --- |
+| P2 | T019 | Active-pane indicator: focus rail, demoted tree cursor, status label — [plan](T019-active-pane-indicator.md) | completed=2026-12-29; v0.1.1 released; issue #7 closed |
 | P2 | T018 | Tag v0.1.0 so the README's `go install @v0.1.0` works — [plan](T018-tag-v0.1.0.md) | completed=2026-11-19 |
 | P2 | T017 | Command mode `:` with `cd <folder>` to change the viewed folder in the UI — [plan](T017-command-mode-cd.md) | completed=2026-11-19 |
 | P2 | T016 | Type-to-search in the file tree: bare typing fuzzy-jumps to the best visible row; arrows/click/esc end the session — [plan](T016-tree-type-to-search.md) | completed=2026-11-15 |
