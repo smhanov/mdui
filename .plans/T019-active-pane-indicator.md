@@ -348,6 +348,12 @@ From `/Users/smhanov/mdui`:
   GitHub release: https://github.com/smhanov/mdui/releases/tag/v0.1.1 (not
   draft, not prerelease). Issue #7 closed with a comment linking the
   release (`closedAt` 2026-12-29T17:26:08Z).
+- Installs updated to v0.1.1 via `go install github.com/smhanov/mdui@v0.1.1`
+  on each host, placed where v0.1.0 already lived (2026-12-29): steve-air
+  `/opt/homebrew/bin/mdui`; e14 `/usr/local/bin/mdui` (via passwordless
+  `sudo install`) and `~/go/bin/mdui`; aorus `~/go/bin/mdui`. Each prints
+  `mdui v0.1.1`. On aorus `~/go/bin` is only on PATH in interactive shells
+  (`.bashrc:146`), which is unchanged from before.
 - Remaining/blocker: none.
 - Next action: none. Optional follow-up candidates (not captured): mouse
   click / wheel moving focus; context-aware status hints per pane.
